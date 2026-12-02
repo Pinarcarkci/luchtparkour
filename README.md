@@ -8,6 +8,7 @@
 | Scripts toestaan | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
 | Activeren | `.venv\Scripts\activate` |
 | Pakketten installeren | `pip install fastapi uvicorn` |
+| Naar backend-map | `cd backend` |
 | API starten | `uvicorn main:app --reload` |
 | Testen | http://127.0.0.1:8000/docs |
 
