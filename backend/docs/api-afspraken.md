@@ -56,10 +56,24 @@ Response 200:
 | 409 | `pickup_id` al gebruikt door andere speler |
 | 422 | Ongeldige invoer (veld ontbreekt / verkeerd type) |
 
-## Later (Sprint 3+)
+## Nieuw in Sprint 4
 
-| Onderwerp | Status |
+| Methode | Endpoint | Wie | Stuurt | Krijgt terug |
+|---|---|---|---|---|
+| POST | `/api/register` | Vue | `{"username", "password"}` | speler (201) |
+| POST | `/api/login` | Vue | `{"username", "password"}` | `{"player_id", "token", "koppelcode"}` |
+| POST | `/api/game/koppel` | Unreal | `{"koppelcode": "A1B2C3"}` | speler → `player_id` bewaren |
+
+**Koppelen:** speler logt in op de website → ziet zijn koppelcode → typt die één keer in de game → game gebruikt daarna die `player_id`.
+
+| Code | Wanneer |
 |---|---|
-| Registreren / inloggen (token) | Nog bouwen |
-| Koppeling game ↔ account (koppelcode) | Nog afstemmen met team |
-| Skin kopen, eindresultaat opslaan | Nog bouwen |
+| 401 | Verkeerd wachtwoord |
+| 409 | Gebruikersnaam bestaat al |
+
+## Nog te bouwen
+
+| Onderwerp |
+|---|
+| Skin kopen + skins van speler |
+| Spelresultaat opslaan |

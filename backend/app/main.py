@@ -1,4 +1,6 @@
+import hashlib
 import os
+import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -11,7 +13,7 @@ from . import models, schemas
 from .database import Base, SessionLocal, engine, get_db
 from .seed import seed
 
-VERSIE = "0.2.0"  # Sprint 2 – Connect It
+VERSIE = "0.3.0"  # Sprint 4 – MVP Complete (deel 1: account)
 
 
 @asynccontextmanager
@@ -93,3 +95,58 @@ def pickup_coin(data: schemas.CoinPickupIn, db: Session = Depends(get_db)):
 def list_skins(db: Session = Depends(get_db)):
     """Alle skins met prijs, voor de shop op de website."""
     return db.scalars(select(models.Skin).order_by(models.Skin.price)).all()
+
+
+# ---------------------------------------------------------------------------
+# Account: registreren, inloggen, game koppelen
+# ---------------------------------------------------------------------------
+
+
+def hash_wachtwoord(wachtwoord: str, salt: str) -> str:
+    """Maakt een hash van het wachtwoord. Het echte wachtwoord slaan we nooit op."""
+    return hashlib.pbkdf2_hmac("sha256", wachtwoord.encode(), salt.encode(), 100_000).hex()
+
+
+@app.post("/api/register", response_model=schemas.PlayerOut, status_code=201, tags=["account"])
+def register(data: schemas.RegisterIn, db: Session = Depends(get_db)):
+    """Nieuw account maken op de website. Wachtwoord wordt gehasht opgeslagen."""
+    if db.scalar(select(models.Player).where(models.Player.username == data.username)):
+        raise HTTPException(status_code=409, detail="Gebruikersnaam bestaat al")
+
+    salt = secrets.token_hex(8)
+    player = models.Player(
+        username=data.username,
+        password_hash=salt + "$" + hash_wachtwoord(data.password, salt),
+        koppelcode=secrets.token_hex(3).upper(),  # bijv. "A1B2C3"
+    )
+    db.add(player)
+    db.commit()
+    db.refresh(player)
+    return player
+
+
+@app.post("/api/login", response_model=schemas.LoginOut, tags=["account"])
+def login(data: schemas.LoginIn, db: Session = Depends(get_db)):
+    """Inloggen. Bij juiste gegevens krijg je een token terug."""
+    player = db.scalar(select(models.Player).where(models.Player.username == data.username))
+    if player is None or player.password_hash is None:
+        raise HTTPException(status_code=401, detail="Verkeerde gebruikersnaam of wachtwoord")
+
+    salt, opgeslagen_hash = player.password_hash.split("$")
+    if hash_wachtwoord(data.password, salt) != opgeslagen_hash:
+        raise HTTPException(status_code=401, detail="Verkeerde gebruikersnaam of wachtwoord")
+
+    player.token = secrets.token_hex(32)
+    db.commit()
+    return {"player_id": player.id, "token": player.token, "koppelcode": player.koppelcode}
+
+
+@app.post("/api/game/koppel", response_model=schemas.PlayerOut, tags=["account"])
+def koppel_game(data: schemas.KoppelIn, db: Session = Depends(get_db)):
+    """Unreal stuurt de koppelcode (van de website) en krijgt de juiste speler terug."""
+    code = data.koppelcode.upper()
+    player = db.scalar(select(models.Player).where(models.Player.koppelcode == code))
+    if player is None:
+        raise HTTPException(status_code=404, detail="Koppelcode niet gevonden")
+    return player
+

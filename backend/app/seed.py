@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from .models import Player, Skin
 
-# Tijdelijke testgegevens voor Sprint 2. Registreren en inloggen komen in een latere sprint.
+# Testgegevens: testspeler 1 (zonder wachtwoord) en een paar skins.
 TEST_SPELER = {"id": 1, "username": "testspeler", "coins": 0}
 TEST_SKINS = [
     {"name": "Rode hoodie", "price": 10},

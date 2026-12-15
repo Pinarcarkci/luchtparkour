@@ -1,7 +1,7 @@
 # Luchtparkour API (FastAPI)
 
 Backend voor de low-poly luchtparkour game (Unreal) en de website (Vue).
-Sprint 2 – Connect It: test-endpoints met tijdelijke testgegevens.
+Sprint 4 – MVP Complete: account (registreren, inloggen, koppelcode). Gegevens staan in SQLite.
 
 ## Starten
 
@@ -16,7 +16,7 @@ Sprint 2 – Connect It: test-endpoints met tijdelijke testgegevens.
 | 6. Automatische tests | `pytest` |
 
 Bij de eerste start wordt `luchtparkour.db` (SQLite) gemaakt met testspeler `1` en 3 skins.
-Opnieuw beginnen: API stoppen, `luchtparkour.db` verwijderen, opnieuw starten.
+Opnieuw beginnen (ook na een wijziging in de tabellen!): API stoppen, `luchtparkour.db` verwijderen, opnieuw starten.
 
 **Team in de klas (4b):** anderen gebruiken `http://<jouw-ip>:8000` (IP: `ipconfig`). Windows-firewall moet poort 8000 toestaan.
 
@@ -30,6 +30,9 @@ Zie [docs/api-afspraken.md](docs/api-afspraken.md).
 | GET | `/api/players/{player_id}` |
 | POST | `/api/coins/pickup` |
 | GET | `/api/skins` |
+| POST | `/api/register` |
+| POST | `/api/login` |
+| POST | `/api/game/koppel` |
 
 ## Verbinding testen
 

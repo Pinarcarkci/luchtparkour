@@ -75,3 +75,28 @@ def test_cors_voor_vue(client):
         },
     )
     assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_registreren_inloggen_en_koppelen(client):
+    # Registreren
+    r = client.post("/api/register", json={"username": "pinar", "password": "geheim123"})
+    assert r.status_code == 201
+    player_id = r.json()["player_id"]
+
+    # Zelfde naam nog een keer: niet toegestaan
+    assert client.post("/api/register", json={"username": "pinar", "password": "x123456"}).status_code == 409
+
+    # Verkeerd wachtwoord
+    assert client.post("/api/login", json={"username": "pinar", "password": "fout"}).status_code == 401
+
+    # Inloggen
+    login = client.post("/api/login", json={"username": "pinar", "password": "geheim123"}).json()
+    assert login["player_id"] == player_id
+    assert len(login["token"]) == 64
+
+    # Game koppelen met koppelcode
+    r = client.post("/api/game/koppel", json={"koppelcode": login["koppelcode"]})
+    assert r.json()["player_id"] == player_id
+
+    # Onbekende koppelcode
+    assert client.post("/api/game/koppel", json={"koppelcode": "ZZZZZZ"}).status_code == 404
